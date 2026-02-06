@@ -1,0 +1,73 @@
+{
+  "title": "피지컬 AI 2024~2025년 동향 분석 보고서",
+  "sections": [
+    {
+      "header": "□ 개요",
+      "content": [
+        "○ 본 문서는 피지컬 AI의 2024~2025년 최신 동향을 분석한 보고서임"
+      ]
+    },
+    {
+      "header": "□ 피지컬 AI 정의",
+      "content": [
+        "○ 피지컬 AI는 물리적 세계와 직접 상호작용할 수 있는 인공지능 시스템임",
+        "    - 로봇, 자율주행 차량, 물리적 센서 등을 통해 현실 세계를 인식하고 조작함"
+      ]
+    },
+    {
+      "header": "□ 2024~2025년 주요 동향",
+      "content": [
+        "○ 휴머노이드 로봇의 급부상: Figure AI, Tesla, Boston Dynamics, Agility Robotics 등임",
+        "○ 로봇 파운데이션 모델: RT-2, NVIDIA GR00T, Figure GPT 등임",
+        "○ 촉각 AI 및 Sim-to-Real 기술의 발전이 이루어짐"
+      ]
+    },
+    {
+      "header": "□ 핵심 기술",
+      "content": [
+        "○ 다중모달 학습: VLA 모델 확산 및 대규모 로봇 조작 데이터셋 구축 필요함",
+        "○ 강화학습 및 모방학습: Behavior Cloning, Diffusion Policy, RLHF의 로봇 적용 필요함",
+        "○ 물리 엔진 및 엣지 AI: Isaac Gym, PyBullet, MuJoCo, NVIDIA Jetson, Edge TPU 활용 필요함"
+      ]
+    },
+    {
+      "header": "□ 주요 기업",
+      "content": [
+        "○ 빅테크 기업: Tesla, Google, Amazon, NVIDIA 등이 포함됨",
+        "○ 스타트업: Figure AI, 1X Technologies, Agility Robotics 등이 투자 유치함"
+      ]
+    },
+    {
+      "header": "□ 산업별 적용",
+      "content": [
+        "○ 제조업: Tesla 공장 자동화 및 BMW 시범 도입 진행 중임",
+        "○ 물류/창고: Agility Digit 및 Boston Dynamics Stretch 활용 중임",
+        "○ 의료/돌봄: 병원 물자 운반 로봇 및 간호 보조 로봇 연구 진행 중임",
+        "○ 가정용: Amazon Astro 및 Samsung Ballie 활용 중임"
+      ]
+    },
+    {
+      "header": "□ 도전 과제",
+      "content": [
+        "○ 기술적 도전: 안전성, 신뢰성, 범용성, 실시간 처리 한계, 데이터 부족 문제 있음",
+        "○ 사회적 도전: 일자리 대체 우려, 프라이버시 문제, 규제 미비 문제 있음"
+      ]
+    },
+    {
+      "header": "□ 향후 전망",
+      "content": [
+        "○ 단기 (2025~2027): 제조업/물류 로봇 도입 가속화 계획임",
+        "○ 중기 (2028~2030): 가정용 보조 로봇 시장 형성 예상됨",
+        "○ 장기 (2030년 이후): 범용 휴머노이드 상용화 가능성 있음"
+      ]
+    },
+    {
+      "header": "□ 결론",
+      "content": [
+        "○ 피지컬 AI는 인공지능의 새로운 프론티어로 자리잡고 있음",
+        "○ 2024~2025년은 휴머노이드 로봇과 Foundation Model이 본격화된 원년임",
+        "○ 기술적 도전과 사회적 수용성 문제가 남아있으나, 확대되는 궤적을 보이고 있음"
+      ]
+    }
+  ]
+}

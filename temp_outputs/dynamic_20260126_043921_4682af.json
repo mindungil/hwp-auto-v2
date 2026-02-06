@@ -1,0 +1,49 @@
+{
+  "title": "수식 정규화본 보고서",
+  "sections": [
+    {
+      "header": "□ 수식 표기 규칙",
+      "content": [
+        "○ (단위벡터/방향벡터) a_x, a_y, a_z, a_R, a_\\phi 사용함",
+        "○ (벡터 연산) dot, times 사용함",
+        "○ (곱셈) cdot 대신 times 또는 괄호로 명확화 필요함",
+        "○ (분수) {분자} over {분모} 형식으로 표기함",
+        "○ (제곱/첨자) x^2, k_z, H_{1\\perp}처럼 중괄호 사용함",
+        "○ (적분/구간) int_{a}^{b} 형식으로 표기함",
+        "○ (상수/지수) 10^{n} 형식으로 표기함"
+      ]
+    },
+    {
+      "header": "□ 주요 수식 정리",
+      "content": [
+        "○ (전하와 자기장) F = q (v times B)임",
+        "○ (위상 속도) v_p = \\omega over \\beta = 1 over \\sqrt{\\mu \\epsilon}임",
+        "○ (전압) emf = - d\\Phi(t) over dt임",
+        "○ (입력 임피던스) Z_{in} = {Z_0 (Z_L + j Z_0 tan(\\beta l))} over {Z_0 + j Z_L tan(\\beta l)}임",
+        "○ (전류 밀도) J = \\nabla times H임",
+        "○ (전기장) E_{sheet} = - a_x {3 times 10^{-9}} over {2 \\epsilon_0}임"
+      ]
+    },
+    {
+      "header": "□ 추가 수식 정리",
+      "content": [
+        "○ (토크) \\tau = m times B임",
+        "○ (전기 용적 밀도) \\rho_v(1,1,1) = 2임",
+        "○ (각도) angle(1 + j) = 45^{\\circ}임",
+        "○ (전기장과 자기장) S = E times H임",
+        "○ (비례식) I_{right} = 4 I_{left}임",
+        "○ (전기 용량) C = {\\epsilon_0 S} over {d ln 3}임"
+      ]
+    },
+    {
+      "header": "□ 수식 적용 예시",
+      "content": [
+        "○ (자기장) B = \\nabla times A임",
+        "○ (전기 흐름) W = 54임",
+        "○ (전기적 유도) emf = - d\\Phi over dt = 400 \\pi times 10^{-7} sin(10 t)임",
+        "○ (전기장) H = E over \\eta임",
+        "○ (비례식) I = V over R = 5임"
+      ]
+    }
+  ]
+}
