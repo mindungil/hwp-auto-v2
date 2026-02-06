@@ -8,6 +8,7 @@ import re
 from hwpx_report.hwp_pydantic import DocheongReport, DynamicReport
 
 NS = {'hp': 'http://www.hancom.co.kr/hwpml/2011/paragraph'}
+BLANK_TEXT = "\u00A0"
 
 
 def get_all_paras(root):
@@ -198,7 +199,14 @@ def has_header(root, header_text: str) -> bool:
     return False
 
 
-def replace_section(root, header_text: str, next_headers: List[str], content_lines: List[str]) -> bool:
+def replace_section(
+    root,
+    header_text: str,
+    next_headers: List[str],
+    content_lines: List[str],
+    section_gap_lines: int = 1,
+    add_gap_after: bool = True,
+) -> bool:
     """
     특정 섹션의 내용을 content_lines로 교체.
 
@@ -296,11 +304,40 @@ def replace_section(root, header_text: str, next_headers: List[str], content_lin
         current_position = new_para
         added_count += 1
 
+    # 섹션 끝에 빈 문단 추가 (요청된 줄 수)
+    if add_gap_after and section_gap_lines > 0:
+        for _ in range(section_gap_lines):
+            blank_para = deepcopy(template_para)
+            for t_node in blank_para.xpath(".//hp:t", namespaces=NS):
+                parent = t_node.getparent()
+                if parent is not None:
+                    parent.remove(t_node)
+            for lsa in blank_para.xpath(".//hp:linesegarray", namespaces=NS):
+                parent = lsa.getparent()
+                if parent is not None:
+                    parent.remove(lsa)
+            runs = blank_para.xpath(".//hp:run", namespaces=NS)
+            if runs:
+                run = runs[0]
+            else:
+                run = etree.SubElement(blank_para, f"{{{NS['hp']}}}run")
+            t = etree.SubElement(run, f"{{{NS['hp']}}}t")
+            t.text = BLANK_TEXT
+
+            current_position.addnext(blank_para)
+            current_position = blank_para
+            added_count += 1
+
     print(f"  ✓ 추가: {added_count}개 문단\n")
     return True
 
 
-def process_docheong_report(json_path: str, xml_template: str, xml_output: str):
+def process_docheong_report(
+    json_path: str,
+    xml_template: str,
+    xml_output: str,
+    section_gap_lines: int = 1,
+):
     """JSON → XML 변환 (도청 동향보고서)"""
     print("\n" + "=" * 60)
     print("도청 동향보고서 XML 생성")
@@ -348,10 +385,22 @@ def process_docheong_report(json_path: str, xml_template: str, xml_output: str):
     if has_all_headers:
         # ── 기존 템플릿(docheong_template)용 경로 ──
         print("→ 정적 4섹션 템플릿 모드로 처리")
-        replace_section(root, "□ 개", ["□ 테스트 현황"], report.overview)
-        replace_section(root, "□ 테스트 현황", ["□ 주요이슈"], report.test_status)
-        replace_section(root, "□ 주요이슈", ["□ 향후계획"], report.key_issues)
-        replace_section(root, "□ 향후계획", [], report.followup)
+        replace_section(
+            root, "□ 개", ["□ 테스트 현황"], report.overview,
+            section_gap_lines=section_gap_lines, add_gap_after=True
+        )
+        replace_section(
+            root, "□ 테스트 현황", ["□ 주요이슈"], report.test_status,
+            section_gap_lines=section_gap_lines, add_gap_after=True
+        )
+        replace_section(
+            root, "□ 주요이슈", ["□ 향후계획"], report.key_issues,
+            section_gap_lines=section_gap_lines, add_gap_after=True
+        )
+        replace_section(
+            root, "□ 향후계획", [], report.followup,
+            section_gap_lines=section_gap_lines, add_gap_after=False
+        )
 
         normalize_followup_colon_spacing(root)
 
@@ -398,7 +447,7 @@ def process_docheong_report(json_path: str, xml_template: str, xml_output: str):
 
             current_position = insert_after
 
-            def add_section(header: str, lines: List[str]):
+            def add_section(header: str, lines: List[str], add_gap: bool = True):
                 nonlocal current_position
                 # 섹션 헤더 문단
                 header_para = create_section_header_para(header_template, header)
@@ -416,10 +465,16 @@ def process_docheong_report(json_path: str, xml_template: str, xml_output: str):
                     current_position.addnext(content_para)
                     current_position = content_para
 
-            add_section("□ 개요", report.overview)
-            add_section("□ 테스트 현황", report.test_status)
-            add_section("□ 주요이슈", report.key_issues)
-            add_section("□ 향후계획", report.followup)
+                if add_gap and section_gap_lines > 0:
+                    for _ in range(section_gap_lines):
+                        blank_para = create_content_para(body_template, BLANK_TEXT)
+                        current_position.addnext(blank_para)
+                        current_position = blank_para
+
+            add_section("□ 개요", report.overview, add_gap=True)
+            add_section("□ 테스트 현황", report.test_status, add_gap=True)
+            add_section("□ 주요이슈", report.key_issues, add_gap=True)
+            add_section("□ 향후계획", report.followup, add_gap=False)
 
             normalize_followup_colon_spacing(root)
 
@@ -553,7 +608,12 @@ def create_content_para(template_para, content_text: str):
     return new_para
 
 
-def process_dynamic_report(json_path: str, xml_template: str, xml_output: str):
+def process_dynamic_report(
+    json_path: str,
+    xml_template: str,
+    xml_output: str,
+    section_gap_lines: int = 1,
+):
     """JSON → XML 변환 (동적 섹션 보고서)"""
     print("\n" + "=" * 60)
     print("동적 섹션 보고서 XML 생성")
@@ -644,7 +704,7 @@ def process_dynamic_report(json_path: str, xml_template: str, xml_output: str):
     current_position = insert_after
     total_added = 0
 
-    for section in report.sections:
+    for idx, section in enumerate(report.sections):
         # 섹션 헤더 생성
         header_para = create_section_header_para(header_template, section.header)
         current_position.addnext(header_para)
@@ -659,6 +719,14 @@ def process_dynamic_report(json_path: str, xml_template: str, xml_output: str):
             current_position.addnext(content_para)
             current_position = content_para
             total_added += 1
+
+        # 섹션 끝 빈 문단 추가 (마지막 섹션 제외)
+        if section_gap_lines > 0 and idx < len(report.sections) - 1:
+            for _ in range(section_gap_lines):
+                blank_para = create_content_para(template_para, BLANK_TEXT)
+                current_position.addnext(blank_para)
+                current_position = blank_para
+                total_added += 1
 
     print(f"\n✓ 총 {total_added}개 문단 추가")
 
