@@ -5,3 +5,14 @@ __pycache__/
 temp_outputs/
 도청동향보고서_2*.hwpx
 .env/
+
+.gitignore
+
+.env
+.env.*
+
+temp_outputs/
+.claude/
+.vscode/
+.idea/
+
