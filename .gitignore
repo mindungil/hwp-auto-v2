@@ -35,10 +35,10 @@ venv/
 *.log
 
 # Generated data / outputs
-/data/
-/temp_outputs/
-/hwpx_report/hwpx_file/
-/hwpx_report/json_file/
+data/
+temp_outputs/
+hwpx_report/hwpx_file/
+hwpx_report/json_file/
 
 # Generated documents
 *.hwp

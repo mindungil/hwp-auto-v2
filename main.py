@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -6,10 +8,16 @@ from datetime import datetime
 import shutil
 import uuid
 import json
+from dotenv import load_dotenv
 
 from hwpx_report.hwp_pydantic import DocheongReport, DynamicReport, DynamicSection
 from hwpx_report.docheong_report import process_docheong_report, process_dynamic_report
 from hwpx_report.hwpx_compress import create_hwpx_from_folder
+from hwpx_report.style_schema import StyleOptions
+from hwpx_report.style_overrides import apply_style_overrides
+
+# .env 로드 (OPENAI_API_KEY 등)
+load_dotenv()
 
 # 🔹 LLM 자동 분류 헬퍼
 try:
@@ -34,12 +42,16 @@ class DocheongRequest(BaseModel):
     test_status: list[str]
     key_issues: list[str]
     followup: list[str]
+    style: StyleOptions | None = None
+    section_gap_lines: int | None = None
 
 
 class DocheongAutoRequest(BaseModel):
     """줄글/STT 결과 자동 분류 요청"""
     text: str
     title: str | None = None
+    style: StyleOptions | None = None
+    section_gap_lines: int | None = None
 
 
 class DynamicSectionRequest(BaseModel):
@@ -52,12 +64,16 @@ class DynamicReportRequest(BaseModel):
     """동적 섹션 보고서 요청"""
     title: str
     sections: list[DynamicSectionRequest]
+    style: StyleOptions | None = None
+    section_gap_lines: int | None = None
 
 
 class DynamicAutoRequest(BaseModel):
     """줄글/STT 결과 동적 섹션 자동 분류"""
     text: str
     title: str | None = None
+    style: StyleOptions | None = None
+    section_gap_lines: int | None = None
 
 
 class ReportResponse(BaseModel):
@@ -108,7 +124,9 @@ def _get_template_dir(template_name: str = "default") -> Path:
 
 def _create_docheong_hwpx(
     report: DocheongReport, 
-    template_name: str = "default"
+    template_name: str = "default",
+    style: StyleOptions | None = None,
+    section_gap_lines: int | None = None
 ) -> tuple[str, Path]:
     """
     도청 보고서 HWPX 생성
@@ -136,12 +154,20 @@ def _create_docheong_hwpx(
     work_dir = TEMP_DIR / file_id
     shutil.copytree(template_src, work_dir)
 
-    # 3) XML 변환
+    # 3) 스타일 동적 오버라이드 (header.xml)
+    apply_style_overrides(work_dir, style)
+
+    # 4) XML 변환
     xml_template = work_dir / "Contents/section0.xml"
     xml_output = work_dir / "Contents/section0.xml"
-    process_docheong_report(str(json_path), str(xml_template), str(xml_output))
+    process_docheong_report(
+        str(json_path),
+        str(xml_template),
+        str(xml_output),
+        section_gap_lines=section_gap_lines if section_gap_lines is not None else 1,
+    )
 
-    # 4) HWPX 압축 생성
+    # 5) HWPX 압축 생성
     hwpx_output = TEMP_DIR / f"{file_id}.hwpx"
     create_hwpx_from_folder(str(work_dir), str(hwpx_output))
 
@@ -150,7 +176,9 @@ def _create_docheong_hwpx(
 
 def _create_dynamic_hwpx(
     report: DynamicReport,
-    template_name: str = "default"
+    template_name: str = "default",
+    style: StyleOptions | None = None,
+    section_gap_lines: int | None = None
 ) -> tuple[str, Path]:
     """
     동적 섹션 HWPX 생성
@@ -175,12 +203,20 @@ def _create_dynamic_hwpx(
     work_dir = TEMP_DIR / file_id
     shutil.copytree(template_src, work_dir)
 
-    # 3) XML 변환
+    # 3) 스타일 동적 오버라이드 (header.xml)
+    apply_style_overrides(work_dir, style)
+
+    # 4) XML 변환
     xml_template = work_dir / "Contents/section0.xml"
     xml_output = work_dir / "Contents/section0.xml"
-    process_dynamic_report(str(json_path), str(xml_template), str(xml_output))
+    process_dynamic_report(
+        str(json_path),
+        str(xml_template),
+        str(xml_output),
+        section_gap_lines=section_gap_lines if section_gap_lines is not None else 1,
+    )
 
-    # 4) HWPX 압축 생성
+    # 5) HWPX 압축 생성
     hwpx_output = TEMP_DIR / f"{file_id}.hwpx"
     create_hwpx_from_folder(str(work_dir), str(hwpx_output))
 
@@ -228,8 +264,10 @@ async def create_docheong_report(
     - `v2`: V2 템플릿 (docheong_template2)
     """
     try:
-        report = DocheongReport(**request.dict())
-        file_id, _ = _create_docheong_hwpx(report, template_name)
+        report = DocheongReport(**request.dict(exclude={"style"}))
+        file_id, _ = _create_docheong_hwpx(
+            report, template_name, request.style, request.section_gap_lines
+        )
 
         return ReportResponse(
             success=True,
@@ -269,7 +307,9 @@ async def create_docheong_report_auto(
             report_json["title"] = request.title
 
         report = DocheongReport(**report_json)
-        file_id, _ = _create_docheong_hwpx(report, template_name)
+        file_id, _ = _create_docheong_hwpx(
+            report, template_name, request.style, request.section_gap_lines
+        )
 
         return ReportResponse(
             success=True,
@@ -303,7 +343,9 @@ async def create_dynamic_report(
             for s in request.sections
         ]
         report = DynamicReport(title=request.title, sections=sections)
-        file_id, _ = _create_dynamic_hwpx(report, template_name)
+        file_id, _ = _create_dynamic_hwpx(
+            report, template_name, request.style, request.section_gap_lines
+        )
 
         return ReportResponse(
             success=True,
@@ -343,7 +385,9 @@ async def create_dynamic_report_auto(
             report_json["title"] = request.title
 
         report = DynamicReport(**report_json)
-        file_id, _ = _create_dynamic_hwpx(report, template_name)
+        file_id, _ = _create_dynamic_hwpx(
+            report, template_name, request.style, request.section_gap_lines
+        )
 
         return ReportResponse(
             success=True,
@@ -383,7 +427,9 @@ async def generate_report_direct(
             report_json["title"] = request.title
 
         report = DynamicReport(**report_json)
-        file_id, hwpx_path = _create_dynamic_hwpx(report, template_name)
+        file_id, hwpx_path = _create_dynamic_hwpx(
+            report, template_name, request.style, request.section_gap_lines
+        )
 
         safe_title = report.title.replace(" ", "_").replace("/", "_")[:50]
         filename = f"{safe_title}_{file_id}.hwpx"
